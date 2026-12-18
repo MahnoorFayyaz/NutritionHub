@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Tracker – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Activity Tracker</h2>
+      <p class="text-muted small mb-0">Monitor movement, daily step achievements, and Google Health API synchronizations.</p>
+    </div>
+    
+    <div class="d-flex gap-2">
+      <button id="syncHealthBtn" class="btn btn-wellness-primary btn-sm" onclick="triggerHealthSync()">
+        <i class="bi bi-arrow-repeat me-1"></i> Sync Now
+      </button>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill">
+        <i class="bi bi-arrow-left me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Google Health API Connection Status Card -->
+  <div class="wellness-card p-4 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-md-7">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: #FEE2E2; color: #DC2626; font-size: 1.5rem;">
+            <i class="bi bi-google"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold mb-0">Google Health & Google Fit Sync</h5>
+            <div class="small text-muted" id="syncStatusFeedback">
+              {% if health and health.is_connected %}
+                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i> Connected & Active</span> · Last synced: {{ health.last_synced_at|default('Just now') }}
+              {% else %}
+                <span class="text-warning fw-bold"><i class="bi bi-exclamation-circle me-1"></i> Not Connected</span> · Running in Demo Simulation Mode
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <p class="text-muted small mb-3">
+          NutriSync securely requests OAuth 2.0 permission to read your step records (<code>fitness.activity.read</code>). When connected, steps recorded by your phone or connected wearable are synchronized into your NutriSync account.
+        </p>
+
+        <!-- Technical Limitations Notice (Explicit Requirement) -->
+        <div class="alert alert-warning border-0 small rounded-3 mb-0" style="background: #FFFBEB; color: #92400E;">
+          <div class="fw-bold mb-1"><i class="bi bi-shield-exclamation me-1"></i> Platform Scope & Device Notice:</div>
+          <ul class="mb-0 ps-3" style="font-size: 0.85rem;">
+            <li><strong>Web Application Architecture:</strong> NutriSync is a browser-based web application, not a native Android APK with persistent background services. It does not access device accelerometer sensors directly.</li>
+            <li><strong>Supported Sources:</strong> Data synchronization depends on Google Health / Google Fit REST APIs and supported companion devices/apps.</li>
+            <li><strong>Demo Fallback:</strong> In academic and local development settings without Google Cloud API credentials, a fully functional sample simulation mode provides realistic activity trends.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="col-md-5 text-md-end">
+        <div class="p-3 bg-light rounded-4 border text-start">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold text-muted">OAuth Authorization:</span>
+            {% if health and health.is_connected %}
+              <span class="badge bg-success">Authorized</span>
+            {% else %}
+              <span class="badge bg-secondary">Demo Mode</span>
+            {% endif %}
+          </div>
+          
+          <div class="d-grid gap-2">
+            {% if health and health.is_connected %}
+              <form action="{{ url_for('disconnect_google_health') }}" method="POST" onsubmit="return confirm('Disconnect Google Health sync?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-pill">
+                  <i class="bi bi-x-circle me-1"></i> Disconnect Account
+                </button>
+              </form>
+            {% else %}
+              <a href="{{ google_auth_url if google_auth_url else '#' }}" class="btn btn-outline-dark btn-sm rounded-pill {% if not google_auth_url %}disabled{% endif %}">
+                <i class="bi bi-google text-danger me-1"></i> Connect Google Account
+              </a>
+              {% if not google_auth_url %}
+                <div class="form-text small text-muted text-center" style="font-size: 0.75rem;">
+                  Google OAuth credentials not configured in <code>.env</code>. NutriSync is running with realistic demo activity records.
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Activity Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="stat-pill-card">
+        <div class="stat-icon-wrapper stat-icon-steps">
+          <i class="bi bi-person-walking"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Daily Steps</div>
+          <div class="fw-bold fs-5">{{ today_activity.steps|default(0)|int|format_number }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+      <div class="stat-pill-card">
+        <div class="stat-icon-wrapper stat-icon-steps" style="background: #F0FDF4; color: #15803D;">
+          <i class="bi bi-bullseye"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Step Goal</div>
+          <div class="fw-bold fs-5">{{ goals.daily_steps|int|format_number }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+      <div class="stat-pill-card">
+        <div class="stat-icon-wrapper" style="background: #EFF6FF; color: #1D4ED8;">
+          <i class="bi bi-geo-alt"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Distance</div>
+          <div class="fw-bold fs-5">{{ today_activity.distance_km|default(0.0) }} km</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-6">
+      <div class="stat-pill-card">
+        <div class="stat-icon-wrapper" style="background: #FEF3C7; color: #B45309;">
+          <i class="bi bi-fire"></i>
+        </div>
+        <div>
+          <div class="text-muted small">Active Burn</div>
+          <div class="fw-bold fs-5">{{ today_activity.calories_burned|default(0) }} kcal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Trends Chart -->
+  <div class="wellness-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">7-Day Step Progression</h5>
+        <p class="text-muted small mb-0">Steps recorded across the past week</p>
+      </div>
+      <span class="badge bg-light text-success border px-3 py-1 rounded-pill">Target: {{ goals.daily_steps|int|format_number }} steps/day</span>
+    </div>
+
+    <div style="height: 280px; position: relative;">
+      <canvas id="stepTrendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Activity History Table -->
+  <div class="wellness-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">Activity History Log</h5>
+        <p class="text-muted small mb-0">Synced step records and active durations</p>
+      </div>
+      <span class="small text-muted">All values saved in MySQL</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Steps Completed</th>
+            <th>Goal Status</th>
+            <th>Est. Distance</th>
+            <th>Active Minutes</th>
+            <th>Calories Burned</th>
+            <th>Data Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in activity_history %}
+            <tr>
+              <td class="fw-semibold text-dark">{{ a.date }}</td>
+              <td class="fw-bold text-success">{{ a.steps|int|format_number }}</td>
+              <td>
+                {% if a.steps >= goals.daily_steps %}
+                  <span class="badge bg-success-subtle text-success fw-bold px-2 py-1"><i class="bi bi-check-lg"></i> Reached</span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-dark fw-bold px-2 py-1">{{ round((a.steps / goals.daily_steps) * 100) }}%</span>
+                {% endif %}
+              </td>
+              <td>{{ a.distance_km }} km</td>
+              <td>{{ a.active_minutes }} mins</td>
+              <td>{{ a.calories_burned }} kcal</td>
+              <td>
+                <span class="badge bg-light text-secondary border">
+                  {{ a.source }}
+                </span>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">No activity records found. Click "Sync Now" to retrieve steps.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/tracker.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dailyLabels = {{ chart_labels|tojson|safe }};
+    const stepCounts = {{ chart_steps|tojson|safe }};
+    initActivityCharts(dailyLabels, stepCounts, []);
+});
+</script>
+{% endblock %}

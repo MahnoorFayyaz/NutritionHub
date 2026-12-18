@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Connect your NutritionHub account to synchronize your daily activity."
+            android:textSize="14sp"
+            android:paddingBottom="16dp" />
+
+        <EditText
+            android:id="@+id/inputServerUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="NutritionHub API URL"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/inputEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Account Email"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/inputPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Password"
+            android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sign In to NutritionHub"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="AUTOMATIC STEP TRACKING"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:paddingTop="24dp"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/txtTrackingStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tracking is currently OFF"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:padding="12dp"
+            android:background="#EEEEEE" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Automatic tracking will start ONLY after you grant activity recognition permission and tap Enable Automatic Tracking. Installing the app or signing in will not start tracking. You can pause it at any time."
+            android:textSize="14sp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnEnableTracking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Automatic Tracking"
+            android:layout_marginTop="4dp" />
+
+        <Button
+            android:id="@+id/btnPauseTracking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pause Tracking"
+            android:enabled="false"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btnSyncSteps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sync Today's Steps Now"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/txtStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="20dp"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+</ScrollView>

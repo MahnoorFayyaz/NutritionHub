@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <!-- 1. Welcome Section & Greeting -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h2 class="fw-bold mb-0">Good {{ time_of_day }}, {{ profile.full_name.split()[0] if profile and profile.full_name else 'Friend' }}! ✨</h2>
+        <span class="badge-lime d-none d-sm-inline-flex"><i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> In Harmony</span>
+      </div>
+      <p class="text-muted mb-0 small">
+        <i class="bi bi-calendar3 me-1"></i> {{ today_formatted }} · 
+        <span class="text-dark fw-medium">"Small, steady choices build lifelong wellness."</span>
+      </p>
+    </div>
+
+    <!-- Quick Action Modal Triggers -->
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#logMealModal">
+        <i class="bi bi-egg-fried me-1"></i> Log Meal
+      </button>
+      <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="quickAddWater(250)">
+        <i class="bi bi-droplet me-1"></i> +1 Water (250ml)
+      </button>
+      <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#logExerciseModal">
+        <i class="bi bi-stopwatch me-1"></i> Log Workout
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. AI Wellness Insight Banner (From Slide 1 & 4) -->
+  <div class="ai-insight-banner mb-4">
+    <div class="d-flex align-items-start gap-3">
+      <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="background: rgba(163, 230, 53, 0.2); color: var(--color-lime-accent); width: 44px; height: 44px; font-size: 1.25rem;">
+        <i class="bi bi-stars"></i>
+      </div>
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="fw-bold text-uppercase" style="font-size: 0.78rem; letter-spacing: 0.1em; color: var(--color-lime-accent);">CONTEXTUAL AI INSIGHT</span>
+          <span class="small text-white-50"><i class="bi bi-gemini me-1"></i> Gemini Wellness Engine</span>
+        </div>
+        <p class="mb-0 text-white" style="font-size: 0.98rem; font-weight: 500; line-height: 1.5;">
+          {{ ai_insight }}
+        </p>
+      </div>
+      <a href="{{ url_for('assistant') }}" class="btn btn-sm btn-lime-pill d-none d-lg-inline-flex flex-shrink-0 align-self-center">
+        Ask AI Coach <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- 3. Key Progress Cards & Rings (Steps, Meals, Water, Exercise) -->
+  <div class="row g-4 mb-4">
+    
+    <!-- Steps Card -->
+    <div class="col-lg-3 col-md-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-muted fw-semibold small text-uppercase">Daily Steps</span>
+          <div class="stat-icon-wrapper stat-icon-steps" style="width: 36px; height: 36px; font-size: 1rem;">
+            <i class="bi bi-person-walking"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <h3 class="fw-bold mb-0">{{ today_activity.steps|default(0)|int|format_number }}</h3>
+          <span class="text-muted small">/ {{ goals.daily_steps|int|format_number }}</span>
+        </div>
+        <div class="progress progress-wellness mb-2">
+          <div class="progress-bar progress-bar-steps" style="width: {{ step_pct }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted">
+          <span class="fw-bold text-success">{{ step_pct }}% Goal Met</span>
+          <span>{{ remaining_steps|int|format_number }} remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calories Card -->
+    <div class="col-lg-3 col-md-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-muted fw-semibold small text-uppercase">Calorie Target</span>
+          <div class="stat-icon-wrapper stat-icon-cals" style="width: 36px; height: 36px; font-size: 1rem;">
+            <i class="bi bi-egg-fried"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <h3 class="fw-bold mb-0">{{ total_calories|int|format_number }}</h3>
+          <span class="text-muted small">/ {{ goals.daily_calories|int|format_number }} kcal</span>
+        </div>
+        <div class="progress progress-wellness mb-2">
+          <div class="progress-bar progress-bar-cals" style="width: {{ cal_pct }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted">
+          <span class="fw-bold text-warning">{{ cal_pct }}% Consumed</span>
+          <span>{{ remaining_calories|int|format_number }} kcal left</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Water Card -->
+    <div class="col-lg-3 col-md-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-muted fw-semibold small text-uppercase">Hydration</span>
+          <div class="stat-icon-wrapper stat-icon-water" style="width: 36px; height: 36px; font-size: 1rem;">
+            <i class="bi bi-droplet-half"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <h3 class="fw-bold mb-0">{{ water_glasses }} of 8</h3>
+          <span class="text-muted small">glasses ({{ total_water_ml }} ml)</span>
+        </div>
+        <div class="progress progress-wellness mb-2">
+          <div class="progress-bar progress-bar-water" style="width: {{ water_pct }}%;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted">
+          <span class="fw-bold text-primary">{{ water_pct }}% Hydrated</span>
+          <a href="javascript:void(0)" onclick="quickAddWater(250)" class="text-primary text-decoration-none fw-semibold">+ Drink Glass</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exercise Card -->
+    <div class="col-lg-3 col-md-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-muted fw-semibold small text-uppercase">Exercise</span>
+          <div class="stat-icon-wrapper" style="width: 36px; height: 36px; font-size: 1rem; background: #FAF5FF; color: #9333EA;">
+            <i class="bi bi-heart-pulse"></i>
+          </div>
+        </div>
+        <div class="d-flex align-items-baseline gap-2 mb-1">
+          <h3 class="fw-bold mb-0">{{ exercise_minutes }}</h3>
+          <span class="text-muted small">active mins today</span>
+        </div>
+        <div class="progress progress-wellness mb-2">
+          <div class="progress-bar" style="width: {{ min(100, (exercise_minutes / 30) * 100) }}%; background: #9333EA;"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-muted">
+          <span class="fw-bold" style="color: #9333EA;">{{ exercise_cals }} kcal burned</span>
+          <span>Target: 30 mins</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 4. Interactive Charts & Today's Meals Section -->
+  <div class="row g-4 mb-4">
+    <!-- Weekly Activity Chart (Chart.js) -->
+    <div class="col-lg-8">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="fw-bold mb-0">Weekly Activity & Calorie Trends</h5>
+            <p class="text-muted small mb-0">Past 7 days performance from synced records and nutrition logs</p>
+          </div>
+          <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-secondary rounded-pill">Detailed Analytics</a>
+        </div>
+
+        <div style="height: 290px; position: relative;">
+          <canvas id="weeklyActivityChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habit Streaks Tracker Card -->
+    <div class="col-lg-4">
+      <div class="wellness-card p-4 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Habit Streaks</h5>
+            <button class="btn btn-sm btn-link text-success p-0 text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+              <i class="bi bi-plus-circle me-1"></i> New Habit
+            </button>
+          </div>
+
+          <div class="d-flex flex-column gap-2 mb-3">
+            {% for h in habits %}
+              <div class="p-2 rounded-3 border d-flex justify-content-between align-items-center {% if h.completed_today %}bg-light{% else %}bg-white{% endif %}">
+                <div class="d-flex align-items-center gap-2">
+                  <input class="form-check-input" type="checkbox" {% if h.completed_today %}checked{% endif %} onchange="toggleHabitStatus({{ h.id }})">
+                  <span class="small {% if h.completed_today %}text-decoration-line-through text-muted{% else %}fw-semibold text-dark{% endif %}">
+                    {{ h.name }}
+                  </span>
+                </div>
+                <span class="streak-badge">
+                  🔥 {{ h.streak }}d
+                </span>
+              </div>
+            {% else %}
+              <p class="small text-muted mb-0">No habits added yet. Create one to start building consistency!</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- WhatsApp Opt-In Mini Callout -->
+        <div class="whatsapp-mock-bubble mt-2">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="fw-bold text-success small"><i class="bi bi-whatsapp me-1"></i> WhatsApp Reminders</span>
+            <span class="badge bg-success-subtle text-success" style="font-size: 0.7rem;">Active</span>
+          </div>
+          <p class="small text-muted mb-0" style="font-size: 0.78rem;">
+            If you miss logging meals today, a WhatsApp check-in fires at <strong>{{ notif.calorie_reminder_time|default('20:00') }}</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Today's Meals Detailed History Table -->
+  <div class="wellness-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">Today's Meals & Nutrition Logs</h5>
+        <p class="text-muted small mb-0">Daily breakdown of calories and macronutrients</p>
+      </div>
+      <button class="btn-wellness-primary btn-sm" data-bs-toggle="modal" data-bs-target="#logMealModal">
+        <i class="bi bi-plus-lg"></i> Add Meal
+      </button>
+    </div>
+
+    {% if today_meals %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+          <thead class="table-light">
+            <tr>
+              <th>Time / Category</th>
+              <th>Meal Name & Description</th>
+              <th>Calories</th>
+              <th>Protein</th>
+              <th>Carbs</th>
+              <th>Fat</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in today_meals %}
+              <tr>
+                <td>
+                  <span class="badge bg-secondary-subtle text-dark fw-bold px-2 py-1">{{ m.meal_time }}</span>
+                  <div class="small text-muted">{{ m.category }}</div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark">{{ m.meal_name }}</div>
+                  <div class="small text-muted">{{ m.description }}</div>
+                </td>
+                <td class="fw-bold text-warning">{{ m.calories }} kcal</td>
+                <td>{{ m.protein_g }}g</td>
+                <td>{{ m.carbs_g }}g</td>
+                <td>{{ m.fat_g }}g</td>
+                <td class="text-end">
+                  <form action="{{ url_for('delete_meal', meal_id=m.id) }}" method="POST" onsubmit="return confirm('Remove this meal log?');" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete meal">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+        <p class="mb-2">No meals logged for today yet.</p>
+        <button class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#logMealModal">
+          Log Your First Meal
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Reusable Modals (Log Meal, Log Exercise, Add Habit) -->
+{% include "modals.html" %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/wellness.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Inject real database chart values passed from Flask
+    const chartLabels = {{ chart_labels|tojson|safe }};
+    const stepData = {{ chart_steps|tojson|safe }};
+    const calorieData = {{ chart_calories|tojson|safe }};
+    initDashboardCharts(chartLabels, stepData, calorieData);
+});
+</script>
+{% endblock %}

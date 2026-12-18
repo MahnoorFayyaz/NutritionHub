@@ -1,0 +1,45 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+.npm/
+.npm-cache/
+
+# Python
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and backups
+logs/
+*.log
+*.bak
+*.github-backup
+backups/
+step-tracking-backup/
+
+# Frontend and Android build output
+frontend/dist/
+android-companion/.gradle/
+android-companion/**/build/
+android-companion/local.properties
+
+# Git and editor files
+.git/
+.idea/
+.vscode/
+
+# Temporary files
+*.tmp
+*.temp

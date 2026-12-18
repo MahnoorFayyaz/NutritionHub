@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Weekly Wellness Analytics</h2>
+      <p class="text-muted small mb-0">Review 7-day averages, habit adherence rates, and AI-generated pattern insights.</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+        <i class="bi bi-calendar-range me-1 text-success"></i> {{ week_start }} – {{ week_end }}
+      </span>
+    </div>
+  </div>
+
+  <!-- AI Weekly Executive Review Banner -->
+  <div class="ai-insight-banner mb-4">
+    <div class="d-flex align-items-start gap-3">
+      <div class="rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="background: rgba(163, 230, 53, 0.2); color: var(--color-lime-accent); width: 44px; height: 44px; font-size: 1.25rem;">
+        <i class="bi bi-award-fill"></i>
+      </div>
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="fw-bold text-uppercase" style="font-size: 0.78rem; letter-spacing: 0.1em; color: var(--color-lime-accent);">AI WEEKLY PROGRESS REVIEW</span>
+          <span class="badge bg-secondary-subtle text-white-50 small">Interpretive Summary</span>
+        </div>
+        <p class="mb-0 text-white" style="font-size: 0.98rem; font-weight: 500; line-height: 1.6;">
+          {{ ai_summary }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Distinct Calculated Facts Notice -->
+  <div class="alert alert-light border small text-muted d-flex align-items-center gap-2 mb-4 rounded-3">
+    <i class="bi bi-info-circle text-primary"></i>
+    <span><strong>Data Transparency Notice:</strong> The key performance indicators below are strictly calculated from your stored MySQL activity and nutrition records. The review above provides an AI-generated synthesis.</span>
+  </div>
+
+  <!-- Calculated Performance Metrics Grid -->
+  <div class="row g-4 mb-4">
+    
+    <!-- Avg Daily Steps -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper stat-icon-steps mx-auto mb-2" style="width: 40px; height: 40px;">
+          <i class="bi bi-person-walking"></i>
+        </div>
+        <div class="text-muted small">Avg Daily Steps</div>
+        <div class="fw-bold fs-5 text-dark">{{ avg_steps|int|format_number }}</div>
+        <span class="badge bg-success-subtle text-success small mt-1">{{ step_rate }}% of Goal</span>
+      </div>
+    </div>
+
+    <!-- Calorie Consistency -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper stat-icon-cals mx-auto mb-2" style="width: 40px; height: 40px;">
+          <i class="bi bi-egg-fried"></i>
+        </div>
+        <div class="text-muted small">Meals Logged</div>
+        <div class="fw-bold fs-5 text-dark">{{ cal_days }} of 7</div>
+        <span class="badge bg-warning-subtle text-dark small mt-1">Days Logged</span>
+      </div>
+    </div>
+
+    <!-- Hydration Consistency -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper stat-icon-water mx-auto mb-2" style="width: 40px; height: 40px;">
+          <i class="bi bi-droplet-half"></i>
+        </div>
+        <div class="text-muted small">Hydration Rate</div>
+        <div class="fw-bold fs-5 text-primary">{{ water_rate }}%</div>
+        <span class="badge bg-primary-subtle text-primary small mt-1">Consistency</span>
+      </div>
+    </div>
+
+    <!-- Habit Completion -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper stat-icon-habit mx-auto mb-2" style="width: 40px; height: 40px;">
+          <i class="bi bi-fire text-danger"></i>
+        </div>
+        <div class="text-muted small">Habit Success</div>
+        <div class="fw-bold fs-5 text-danger">{{ habit_rate }}%</div>
+        <span class="badge bg-danger-subtle text-danger small mt-1">Completed</span>
+      </div>
+    </div>
+
+    <!-- Exercise Minutes -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper mx-auto mb-2" style="width: 40px; height: 40px; background: #FAF5FF; color: #9333EA;">
+          <i class="bi bi-heart-pulse"></i>
+        </div>
+        <div class="text-muted small">Total Exercise</div>
+        <div class="fw-bold fs-5 text-dark">{{ total_exercise_mins }}m</div>
+        <span class="badge bg-light text-dark border small mt-1">{{ exercise_sessions }} Sessions</span>
+      </div>
+    </div>
+
+    <!-- Step Goal Hit Days -->
+    <div class="col-lg-2 col-md-4 col-6">
+      <div class="wellness-card p-3 text-center">
+        <div class="stat-icon-wrapper mx-auto mb-2" style="width: 40px; height: 40px; background: #ECFDF5; color: #047857;">
+          <i class="bi bi-check2-all"></i>
+        </div>
+        <div class="text-muted small">Goals Reached</div>
+        <div class="fw-bold fs-5 text-success">{{ days_goal_met }} of 7</div>
+        <span class="badge bg-success-subtle text-success small mt-1">Days Target Met</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Weekly Step & Calorie Trends Visualizer -->
+  <div class="wellness-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0">Weekly Step Progression vs Daily Goal</h5>
+        <p class="text-muted small mb-0">Daily step performance with 9,000 baseline reference</p>
+      </div>
+      <span class="badge bg-light text-success border px-3 py-1 rounded-pill">Target: {{ goals.daily_steps }} steps</span>
+    </div>
+
+    <div style="height: 300px; position: relative;">
+      <canvas id="weeklyReportChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Habit Streaks Breakdown Table -->
+  <div class="wellness-card p-4">
+    <h5 class="fw-bold mb-3">Habit Streaks & Adherence Breakdown</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+        <thead class="table-light">
+          <tr>
+            <th>Habit Name</th>
+            <th>Category</th>
+            <th>Current Streak</th>
+            <th>Today's Status</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in habits %}
+            <tr>
+              <td class="fw-bold text-dark">{{ h.name }}</td>
+              <td><span class="badge bg-light text-dark border">{{ h.category }}</span></td>
+              <td><span class="streak-badge">🔥 {{ h.streak }} Days</span></td>
+              <td>
+                {% if h.completed_today %}
+                  <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill me-1"></i> Completed</span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-muted"><i class="bi bi-clock me-1"></i> Pending Today</span>
+                {% endif %}
+              </td>
+              <td class="text-success fw-semibold"><i class="bi bi-graph-up-arrow me-1"></i> Consistent</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('weeklyReportChart');
+    if (!ctx) return;
+
+    const labels = {{ chart_labels|tojson|safe }};
+    const steps = {{ chart_steps|tojson|safe }};
+    const targetSteps = {{ goals.daily_steps }};
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Steps Walked',
+                    data: steps,
+                    backgroundColor: steps.map(val => val >= targetSteps ? 'rgba(163, 230, 53, 0.85)' : 'rgba(82, 121, 111, 0.7)'),
+                    borderRadius: 8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1B3B2B',
+                    titleFont: { family: 'Plus Jakarta Sans', weight: 700 },
+                    bodyFont: { family: 'Plus Jakarta Sans' },
+                    padding: 10
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(229, 231, 235, 0.6)' },
+                    ticks: {
+                        callback: val => val.toLocaleString()
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "name": "nutritionhub-mern",
+  "version": "1.0.0",
+  "description": "NutritionHub - AI-Powered Wellness & Lifestyle Management Platform",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "server": "node backend/server.js",
+    "seed": "node backend/seed.js",
+    "test": "node test_mern.js"
+  },
+  "keywords": [
+    "mern",
+    "mongodb",
+    "express",
+    "react",
+    "node",
+    "waha",
+    "n8n",
+    "chatwoot",
+    "wellness"
+  ],
+  "author": "NutritionHub",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.3.1"
+  }
+}

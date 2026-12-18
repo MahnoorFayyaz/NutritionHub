@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Onboarding – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- Wizard Progress Indicators -->
+      <div class="step-wizard-indicator">
+        <div class="step-item active" id="indicator-1">
+          <div class="step-number">1</div>
+          <div class="small fw-semibold text-muted d-none d-sm-block">Profile</div>
+        </div>
+        <div class="step-item" id="indicator-2">
+          <div class="step-number">2</div>
+          <div class="small fw-semibold text-muted d-none d-sm-block">Goals</div>
+        </div>
+        <div class="step-item" id="indicator-3">
+          <div class="step-number">3</div>
+          <div class="small fw-semibold text-muted d-none d-sm-block">WhatsApp</div>
+        </div>
+        <div class="step-item" id="indicator-4">
+          <div class="step-number">4</div>
+          <div class="small fw-semibold text-muted d-none d-sm-block">Tracker</div>
+        </div>
+      </div>
+
+      <div class="wellness-card p-4 p-md-5 shadow-sm">
+        <form action="{{ url_for('onboarding') }}" method="POST" id="onboardingForm">
+          
+          <!-- STEP 1: Basic Profile -->
+          <div class="wizard-step-pane" id="stepPane1">
+            <span class="badge-wellness mb-2">STEP 1 OF 4</span>
+            <h3 class="fw-bold mb-2">Tell us about yourself</h3>
+            <p class="text-muted small mb-4">We use your basic profile to tailor calorie expenditure and hydration estimates.</p>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="full_name" class="form-label fw-semibold small text-muted">Full Name</label>
+                <input type="text" class="form-control form-control-wellness" id="full_name" name="full_name" value="{{ profile.full_name if profile else session.get('user_name', '') }}" required>
+              </div>
+              <div class="col-md-6">
+                <label for="age" class="form-label fw-semibold small text-muted">Age (Years)</label>
+                <input type="number" class="form-control form-control-wellness" id="age" name="age" value="{{ profile.age if profile and profile.age else 22 }}" min="12" max="120" required>
+              </div>
+              <div class="col-md-4">
+                <label for="gender" class="form-label fw-semibold small text-muted">Gender</label>
+                <select class="form-select form-select-wellness" id="gender" name="gender">
+                  <option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Non-binary" {% if profile and profile.gender == 'Non-binary' %}selected{% endif %}>Non-binary</option>
+                  <option value="Prefer not to say" {% if not profile or profile.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="height_cm" class="form-label fw-semibold small text-muted">Height (cm)</label>
+                <input type="number" step="0.1" class="form-control form-control-wellness" id="height_cm" name="height_cm" value="{{ profile.height_cm if profile and profile.height_cm else 165 }}" required>
+              </div>
+              <div class="col-md-4">
+                <label for="weight_kg" class="form-label fw-semibold small text-muted">Weight (kg)</label>
+                <input type="number" step="0.1" class="form-control form-control-wellness" id="weight_kg" name="weight_kg" value="{{ profile.weight_kg if profile and profile.weight_kg else 58.5 }}" required>
+              </div>
+              <div class="col-12">
+                <label for="activity_level" class="form-label fw-semibold small text-muted">Baseline Activity Level</label>
+                <select class="form-select form-select-wellness" id="activity_level" name="activity_level">
+                  <option value="Sedentary">Sedentary (Desk job, minimal daily movement)</option>
+                  <option value="Moderate" selected>Moderate (Light walks, regular daily errands)</option>
+                  <option value="Active">Active (Consistent workouts 3-5 days/week)</option>
+                  <option value="Very Active">Very Active (Physically demanding routine)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <button type="button" class="btn-wellness-primary" onclick="goToStep(2)">
+                Next: Set Goals <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Wellness Goals -->
+          <div class="wizard-step-pane d-none" id="stepPane2">
+            <span class="badge-wellness mb-2">STEP 2 OF 4</span>
+            <h3 class="fw-bold mb-2">Define your daily wellness targets</h3>
+            <p class="text-muted small mb-4">Choose realistic goals that feel harmonious and sustainable.</p>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="daily_steps" class="form-label fw-semibold small text-muted">
+                  <i class="bi bi-person-walking text-success me-1"></i> Daily Step Target
+                </label>
+                <div class="input-group">
+                  <input type="number" class="form-control form-control-wellness" id="daily_steps" name="daily_steps" value="{{ goals.daily_steps if goals else 9000 }}" min="1000" step="500" required>
+                  <span class="input-group-text bg-white border-start-0 text-muted">steps</span>
+                </div>
+                <div class="form-text small">Recommended: 8,000 – 10,000 steps</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="daily_water_ml" class="form-label fw-semibold small text-muted">
+                  <i class="bi bi-droplet-half text-primary me-1"></i> Daily Water Target
+                </label>
+                <div class="input-group">
+                  <input type="number" class="form-control form-control-wellness" id="daily_water_ml" name="daily_water_ml" value="{{ goals.daily_water_ml if goals else 2000 }}" min="500" step="250" required>
+                  <span class="input-group-text bg-white border-start-0 text-muted">ml (8 glasses)</span>
+                </div>
+                <div class="form-text small">Standard: 2,000 ml ≈ 8 glasses (250ml each)</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="daily_calories" class="form-label fw-semibold small text-muted">
+                  <i class="bi bi-fire text-warning me-1"></i> Daily Calorie Budget
+                </label>
+                <div class="input-group">
+                  <input type="number" class="form-control form-control-wellness" id="daily_calories" name="daily_calories" value="{{ goals.daily_calories if goals else 1900 }}" min="1000" step="50" required>
+                  <span class="input-group-text bg-white border-start-0 text-muted">kcal</span>
+                </div>
+                <div class="form-text small">Tailored for steady maintenance and energy</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="sleep_hours" class="form-label fw-semibold small text-muted">
+                  <i class="bi bi-moon-stars text-info me-1"></i> Nightly Sleep Target
+                </label>
+                <div class="input-group">
+                  <input type="number" step="0.5" class="form-control form-control-wellness" id="sleep_hours" name="sleep_hours" value="{{ goals.sleep_hours if goals else 8.0 }}" min="4" max="12" required>
+                  <span class="input-group-text bg-white border-start-0 text-muted">hours</span>
+                </div>
+                <div class="form-text small">Recommended: 7.5 – 8.5 hours</div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+              <button type="button" class="btn-wellness-outline" onclick="goToStep(1)">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+              <button type="button" class="btn-wellness-primary" onclick="goToStep(3)">
+                Next: Reminders <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Lifestyle & WhatsApp Notification Preferences -->
+          <div class="wizard-step-pane d-none" id="stepPane3">
+            <span class="badge-wellness mb-2">STEP 3 OF 4</span>
+            <h3 class="fw-bold mb-2">WhatsApp & Notification Preferences</h3>
+            <p class="text-muted small mb-4">Never miss meal tracking or hydration with gentle, timely nudges.</p>
+
+            <div class="p-3 mb-4 rounded-3" style="background: #E8F5E9; border-left: 4px solid #25D366;">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-whatsapp fs-5 text-success"></i>
+                <span class="fw-bold text-success">Proactive WhatsApp Nudges (Opt-in)</span>
+              </div>
+              <p class="small text-muted mb-0">
+                In strict compliance with Meta WhatsApp Business policies, reminders are 100% opt-in and triggered only when specific conditions occur (e.g. 0 meals logged by 8:00 PM).
+              </p>
+            </div>
+
+            <div class="mb-3">
+              <label for="whatsapp_number" class="form-label fw-semibold small text-muted">WhatsApp Phone Number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                <input type="tel" class="form-control form-control-wellness border-start-0" id="whatsapp_number" name="whatsapp_number" value="{{ notif.whatsapp_number if notif and notif.whatsapp_number else '+92 300 1234567' }}" placeholder="+92 300 1234567">
+              </div>
+              <div class="form-text small">Include country code (e.g. +92 for Pakistan).</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="whatsapp_opt_in" name="whatsapp_opt_in" value="1" {% if notif and notif.whatsapp_opt_in %}checked{% else %}checked{% endif %}>
+              <label class="form-check-label fw-semibold text-dark" for="whatsapp_opt_in">
+                Opt-in to WhatsApp Wellness Reminders
+              </label>
+              <div class="small text-muted">Receive gentle nudges if your daily logs are incomplete.</div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="calorie_reminder_time" class="form-label fw-semibold small text-muted">Evening Calorie Check-in Time</label>
+                <input type="time" class="form-control form-control-wellness" id="calorie_reminder_time" name="calorie_reminder_time" value="{{ notif.calorie_reminder_time if notif and notif.calorie_reminder_time else '20:00' }}">
+                <div class="form-text small">Fires only if 0 calories were logged today.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="lifestyle_preferences" class="form-label fw-semibold small text-muted">Dietary / Lifestyle Preference</label>
+                <input type="text" class="form-control form-control-wellness" id="lifestyle_preferences" name="lifestyle_preferences" value="{{ profile.lifestyle_preferences if profile and profile.lifestyle_preferences else 'Balanced home-cooked meals, gentle evening walks' }}" placeholder="e.g. Vegetarian, low carb, desk-worker">
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+              <button type="button" class="btn-wellness-outline" onclick="goToStep(2)">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+              <button type="button" class="btn-wellness-primary" onclick="goToStep(4)">
+                Next: Connect Tracker <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Connect Activity Tracker (Google Health API) -->
+          <div class="wizard-step-pane d-none" id="stepPane4">
+            <span class="badge-wellness mb-2">STEP 4 OF 4</span>
+            <h3 class="fw-bold mb-2">Connect Your Activity Tracker</h3>
+            <p class="text-muted small mb-4">Sync daily steps and activity history automatically via Google Health API.</p>
+
+            <div class="border rounded-4 p-4 mb-4 text-center" style="background: #FDFEFE;">
+              <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                <i class="bi bi-google fs-2 text-danger"></i>
+              </div>
+              <h5 class="fw-bold mb-1">Google Health / Google Fit</h5>
+              <p class="text-muted small max-w-500 mx-auto mb-3">
+                Authorize NutriSync to read your daily step counts and active movement from supported health records.
+              </p>
+
+              <!-- Connection Status -->
+              <div class="mb-3">
+                {% if health and health.is_connected %}
+                  <span class="badge bg-success-subtle text-success border px-3 py-2 rounded-pill fw-bold">
+                    <i class="bi bi-check-circle-fill me-1"></i> Google Account Connected
+                  </span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-muted border px-3 py-2 rounded-pill">
+                    <i class="bi bi-dash-circle me-1"></i> Not Yet Connected
+                  </span>
+                {% endif %}
+              </div>
+
+              <!-- Connect Button -->
+              <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                <a href="{{ google_auth_url if google_auth_url else '#' }}" class="btn btn-outline-dark rounded-pill px-4 fw-semibold {% if not google_auth_url %}disabled{% endif %}">
+                  <i class="bi bi-google text-danger me-2"></i> Connect Google Account
+                </a>
+              </div>
+
+              <!-- Permission Explanation -->
+              <div class="p-3 bg-light rounded-3 text-start small text-muted border">
+                <div class="fw-bold text-dark mb-1"><i class="bi bi-info-circle text-primary me-1"></i> Permissions & Limitations Notice:</div>
+                <ul class="mb-0 ps-3">
+                  <li><strong>Read-only access:</strong> NutriSync only reads daily step aggregates and calories burned.</li>
+                  <li><strong>Supported devices:</strong> Step sync depends on Google Health / Fit supported mobile devices and records.</li>
+                  <li><strong>Web Platform:</strong> As a browser web application, NutriSync cannot and does not access hardware phone sensors in the background.</li>
+                  <li><strong>Demo Mode Available:</strong> If Google credentials are not yet configured in <code>.env</code>, NutriSync provides realistic sample records for evaluation.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <button type="button" class="btn-wellness-outline" onclick="goToStep(3)">
+                <i class="bi bi-arrow-left"></i> Back
+              </button>
+              <div class="d-flex gap-2">
+                <button type="submit" name="skip_tracker" value="1" class="btn btn-link text-muted text-decoration-none">
+                  Skip for Now
+                </button>
+                <button type="submit" class="btn-wellness-primary">
+                  Complete Onboarding <i class="bi bi-check2-circle"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function goToStep(stepNum) {
+  // Hide all panes
+  for (let i = 1; i <= 4; i++) {
+    const pane = document.getElementById(`stepPane${i}`);
+    const indicator = document.getElementById(`indicator-${i}`);
+    if (pane) pane.classList.add('d-none');
+    if (indicator) {
+      indicator.classList.remove('active');
+      if (i < stepNum) indicator.classList.add('completed');
+      else indicator.classList.remove('completed');
+    }
+  }
+
+  // Show active pane
+  const activePane = document.getElementById(`stepPane${stepNum}`);
+  const activeIndicator = document.getElementById(`indicator-${stepNum}`);
+  if (activePane) activePane.classList.remove('d-none');
+  if (activeIndicator) activeIndicator.classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+{% endblock %}

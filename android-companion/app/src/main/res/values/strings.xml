@@ -1,0 +1,10 @@
+﻿<resources>
+    <string name="app_name">NutritionHub Step Tracker</string>
+    <string name="permission_rationale">NutritionHub uses your device\'s built-in step counter to automatically track your daily steps. Your activity data is synchronized with your NutritionHub account.</string>
+    <string name="hc_available">Your device\'s step counter is available.</string>
+    <string name="hc_update_required">Activity recognition permission is required.</string>
+    <string name="hc_unavailable">This device does not support a hardware step counter.</string>
+    <string name="permission_denied_msg">Activity recognition permission was denied. Grant permission in Android settings to enable automatic step tracking.</string>
+    <string name="permission_revoked_msg">Activity recognition permission is missing or revoked. Grant permission to resume tracking.</string>
+</resources>
+

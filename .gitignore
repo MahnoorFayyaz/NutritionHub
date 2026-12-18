@@ -1,0 +1,93 @@
+# ==========================================
+# NutritionHub - Git exclusions
+# ==========================================
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+.npmrc
+
+# Node.js dependencies and caches
+node_modules/
+**/node_modules/
+.npm/
+.npm-cache/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases and database backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backups and local data
+backups/
+step-tracking-backup/
+**/backups/
+**/step-tracking-backup/
+
+# Frontend build output
+frontend/dist/
+frontend/build/
+
+# General build output
+dist/
+build/
+coverage/
+
+# Android / Gradle generated files
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+**/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+*.hprof
+
+# IDE settings
+.idea/
+.vscode/
+*.iml
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Docker local overrides
+docker-compose.override.yml
+# Temporary GitHub preparation backups
+*.github-backup
+.env.example.backup

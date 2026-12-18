@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="wellness-card p-4 p-md-5 shadow-sm">
+        <div class="text-center mb-4">
+          <div class="brand-icon-leaf mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="bi bi-activity"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Welcome Back</h3>
+          <p class="text-muted small">Access your personalized wellness records and AI coach</p>
+        </div>
+
+        <!-- Demo Account Quick Tip -->
+        <div class="p-3 mb-4 rounded-3 small" style="background: #F3F6F4; border: 1px dashed #CAD2C5;">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="fw-bold text-success"><i class="bi bi-stars"></i> Evaluation Demo Account:</span>
+            <button type="button" class="btn btn-sm btn-link p-0 text-success fw-bold text-decoration-none" onclick="fillDemoCredentials()">Auto Fill</button>
+          </div>
+          <div class="text-muted" style="font-size: 0.8rem;">
+            Email: <code>mahnoor@nutrisync.com</code><br>
+            Password: <code>Password123!</code>
+          </div>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST">
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold small text-muted">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control form-control-wellness border-start-0" id="email" name="email" required placeholder="name@example.com">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="password" class="form-label fw-semibold small text-muted mb-0">Password</label>
+              <a href="#" class="small text-muted text-decoration-none">Forgot password?</a>
+            </div>
+            <div class="password-field-wrapper">
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control form-control-wellness border-start-0 pe-5" id="password" name="password" required placeholder="••••••••">
+              </div>
+              <button type="button" class="password-toggle-btn" data-target="password" title="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-wellness-primary w-100 py-2 justify-content-center mb-3">
+            Sign In <i class="bi bi-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="text-center mt-3 small text-muted">
+          Don't have an account yet? <a href="{{ url_for('register') }}" class="fw-bold text-success">Create Free Account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillDemoCredentials() {
+  document.getElementById('email').value = 'mahnoor@nutrisync.com';
+  document.getElementById('password').value = 'Password123!';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}AI Wellness Assistant – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h2 class="fw-bold mb-0">AI Wellness Assistant</h2>
+        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-bold">
+          <i class="bi bi-stars"></i> Powered by Gemini
+        </span>
+      </div>
+      <p class="text-muted small mb-0">Your conversational lifestyle companion with live awareness of your daily steps, nutrition, and habits.</p>
+    </div>
+
+    <!-- Safety Disclaimer Pill -->
+    <div class="alert alert-secondary border-0 mb-0 py-1 px-3 rounded-pill small d-inline-flex align-items-center gap-2" style="font-size: 0.8rem;">
+      <i class="bi bi-shield-check text-success"></i>
+      <span>Lifestyle Guidance Only · Not a Medical Diagnostic Tool</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <!-- Left Column: Chat Window -->
+    <div class="col-lg-8">
+      <div class="chat-window shadow-sm">
+        
+        <!-- Chat Header Bar -->
+        <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-icon-leaf" style="width: 34px; height: 34px; font-size: 1rem;">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div>
+              <div class="fw-bold text-dark small">NutriSync Coach</div>
+              <div class="text-muted" style="font-size: 0.72rem;">Online · Context Synced to Today's Records</div>
+            </div>
+          </div>
+
+          <span class="badge bg-light text-muted border" style="font-size: 0.75rem;">
+            {% if config.GEMINI_API_KEY %}Live Gemini API{% else %}Intelligent Demo Mode{% endif %}
+          </span>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div class="chat-messages" id="chatMessages">
+          
+          <!-- Welcome Assistant Message -->
+          <div class="chat-bubble chat-bubble-assistant">
+            Hello <strong>{{ profile.full_name.split()[0] if profile and profile.full_name else 'there' }}</strong>! 👋 I'm your NutriSync Wellness Coach.<br><br>
+            I have analyzed your daily records for today:
+            <ul>
+              <li><strong>Steps:</strong> {{ today_activity.steps|default(0)|int|format_number }} / {{ goals.daily_steps|int|format_number }}</li>
+              <li><strong>Calories:</strong> {{ total_calories }} / {{ goals.daily_calories }} kcal</li>
+              <li><strong>Hydration:</strong> {{ water_glasses }} / 8 glasses</li>
+            </ul>
+            How can I support your wellness goals right now?
+          </div>
+
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="px-3 py-1 bg-light border-top text-muted small d-none" style="font-size: 0.8rem;">
+          <span class="spinner-grow spinner-grow-sm text-success me-1"></span> Coach is thinking...
+        </div>
+
+        <!-- Prompt Pills Bar -->
+        <div class="p-2 border-top bg-light d-flex gap-2 overflow-x-auto flex-nowrap" style="scrollbar-width: thin;">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill text-nowrap quick-prompt-btn" data-prompt="How many steps do I have left today?" style="font-size: 0.78rem;">
+            👟 Steps remaining?
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill text-nowrap quick-prompt-btn" data-prompt="Analyze my meals today" style="font-size: 0.78rem;">
+            🥗 Analyze my meals
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill text-nowrap quick-prompt-btn" data-prompt="Suggest a healthy evening snack under 200 calories" style="font-size: 0.78rem;">
+            🍎 Healthy snack idea
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill text-nowrap quick-prompt-btn" data-prompt="How is my water intake today?" style="font-size: 0.78rem;">
+            💧 Check hydration
+          </button>
+        </div>
+
+        <!-- Chat Input Form -->
+        <div class="p-3 border-top bg-white">
+          <form id="chatForm" class="d-flex gap-2">
+            <input type="text" id="userInput" class="form-control form-control-wellness" placeholder="Ask about your steps, meals, hydration, or habits..." required autocomplete="off">
+            <button type="submit" class="btn btn-wellness-primary px-4">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: Live Context & Assistant Info -->
+    <div class="col-lg-4">
+      <div class="wellness-card p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-person-lines-fill me-2 text-success"></i>Live Context Given to AI</h6>
+        
+        <div class="d-flex flex-column gap-2 small">
+          <div class="p-2 rounded bg-light border d-flex justify-content-between">
+            <span class="text-muted">Daily Steps:</span>
+            <span class="fw-bold text-dark">{{ today_activity.steps|default(0)|int|format_number }} / {{ goals.daily_steps|int|format_number }}</span>
+          </div>
+
+          <div class="p-2 rounded bg-light border d-flex justify-content-between">
+            <span class="text-muted">Calories Logged:</span>
+            <span class="fw-bold text-dark">{{ total_calories }} / {{ goals.daily_calories }} kcal</span>
+          </div>
+
+          <div class="p-2 rounded bg-light border d-flex justify-content-between">
+            <span class="text-muted">Hydration:</span>
+            <span class="fw-bold text-dark">{{ water_glasses }} / 8 glasses</span>
+          </div>
+
+          <div class="p-2 rounded bg-light border d-flex justify-content-between">
+            <span class="text-muted">Active Habits:</span>
+            <span class="fw-bold text-dark">{{ habits|length }} habits tracked</span>
+          </div>
+        </div>
+
+        <hr>
+
+        <h6 class="fw-bold mb-2 small text-uppercase text-muted">What can I ask?</h6>
+        <ul class="text-muted small ps-3 mb-0" style="line-height: 1.6;">
+          <li>"Why does my step count dip on weekends?"</li>
+          <li>"How can I hit 25g more protein at dinner?"</li>
+          <li>"Suggest a bedtime wind-down routine."</li>
+          <li>"Does drinking water before meals help?"</li>
+        </ul>
+      </div>
+
+      <!-- WhatsApp Delivery Simulation Tip -->
+      <div class="whatsapp-mock-bubble">
+        <div class="d-flex align-items-center gap-2 mb-1 text-success fw-bold">
+          <i class="bi bi-whatsapp"></i> WhatsApp Automated Companion
+        </div>
+        <p class="small text-muted mb-0" style="font-size: 0.8rem;">
+          The same Gemini intelligence powers your WhatsApp nudges. When you receive a reminder on WhatsApp, replying directly lets you chat with this assistant!
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>
+{% endblock %}

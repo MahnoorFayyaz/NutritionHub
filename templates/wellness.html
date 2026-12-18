@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Wellness Hub – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Page Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Wellness Hub</h2>
+      <p class="text-muted small mb-0">Record and review meals, hydration glasses, workouts, and daily habit streaks.</p>
+    </div>
+    
+    <div class="d-flex gap-2">
+      <button class="btn btn-wellness-primary btn-sm" data-bs-toggle="modal" data-bs-target="#logMealModal">
+        <i class="bi bi-egg-fried me-1"></i> Log Meal
+      </button>
+      <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="quickAddWater(250)">
+        <i class="bi bi-droplet me-1"></i> +1 Water
+      </button>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    
+    <!-- 1. Water Intake Tracking Card -->
+    <div class="col-lg-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="stat-icon-wrapper stat-icon-water" style="width: 40px; height: 40px; font-size: 1.1rem;">
+              <i class="bi bi-droplet-half"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">Hydration Tracker</h5>
+              <div class="small text-muted">Daily Target: {{ goals.daily_water_ml }} ml (8 glasses)</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" onclick="quickAddWater(250)">
+            <i class="bi bi-plus-lg"></i> Add 250ml
+          </button>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 mb-3 border">
+          <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <span class="fw-bold fs-4 text-primary">{{ total_water_ml }} ml</span>
+            <span class="text-muted small">{{ water_glasses }} of 8 Glasses ({{ water_pct }}%)</span>
+          </div>
+          <div class="progress progress-wellness mb-3">
+            <div class="progress-bar progress-bar-water" style="width: {{ water_pct }}%;"></div>
+          </div>
+
+          <!-- Interactive 8 Water Cups Visualizer -->
+          <div class="water-cups-row justify-content-between pt-1">
+            {% for i in range(1, 9) %}
+              <div class="water-cup-icon {% if i <= water_glasses %}filled{% endif %}" onclick="quickAddWater(250)" title="Glass {{ i }} (250ml)">
+                <i class="bi bi-droplet-fill" style="font-size: 0.75rem;"></i>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center text-muted small">
+          <span><i class="bi bi-clock-history me-1"></i> Recorded {{ water_logs|length }} intakes today</span>
+          <span class="text-success fw-semibold"><i class="bi bi-bell me-1"></i> 2-hr Hydration reminder active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Daily Habits & Streaks -->
+    <div class="col-lg-6">
+      <div class="wellness-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <div class="stat-icon-wrapper stat-icon-habit" style="width: 40px; height: 40px; font-size: 1.1rem;">
+              <i class="bi bi-fire text-danger"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-0">Habits & Consistency</h5>
+              <div class="small text-muted">Build micro-routines with continuous streaks</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-success rounded-pill" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+            <i class="bi bi-plus-lg"></i> New Habit
+          </button>
+        </div>
+
+        <div class="d-flex flex-column gap-2 mb-3">
+          {% for h in habits %}
+            <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center {% if h.completed_today %}bg-light{% else %}bg-white{% endif %}">
+              <div class="d-flex align-items-center gap-3">
+                <input class="form-check-input" type="checkbox" style="width: 20px; height: 20px; cursor: pointer;" {% if h.completed_today %}checked{% endif %} onchange="toggleHabitStatus({{ h.id }})">
+                <div>
+                  <div class="fw-semibold {% if h.completed_today %}text-decoration-line-through text-muted{% else %}text-dark{% endif %}">
+                    {{ h.name }}
+                  </div>
+                  <div class="small text-muted">{{ h.category }}</div>
+                </div>
+              </div>
+              <span class="streak-badge">
+                🔥 {{ h.streak }} Days
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="small text-muted">
+          <i class="bi bi-info-circle me-1"></i> Checking off a habit increments your streak. Miss a day, and the streak gently resets.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 3. Meals and Calorie Logging Section -->
+  <div class="wellness-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+      <div>
+        <h5 class="fw-bold mb-1">Today's Meals & Nutrition</h5>
+        <div class="small text-muted">
+          Total Consumed: <strong class="text-warning">{{ total_calories }} kcal</strong> / {{ goals.daily_calories }} kcal Target ({{ cal_pct }}%)
+        </div>
+      </div>
+
+      <button class="btn btn-wellness-primary btn-sm" data-bs-toggle="modal" data-bs-target="#logMealModal">
+        <i class="bi bi-plus-lg me-1"></i> Log Another Meal
+      </button>
+    </div>
+
+    <!-- Macronutrient Summary Bar -->
+    <div class="p-3 rounded-3 mb-4 border bg-light">
+      <div class="row text-center g-2">
+        <div class="col-3">
+          <div class="small text-muted">Total Calories</div>
+          <div class="fw-bold text-dark fs-5">{{ total_calories }} kcal</div>
+        </div>
+        <div class="col-3">
+          <div class="small text-muted">Total Protein</div>
+          <div class="fw-bold text-success fs-5">{{ total_protein }}g</div>
+        </div>
+        <div class="col-3">
+          <div class="small text-muted">Total Carbs</div>
+          <div class="fw-bold text-primary fs-5">{{ total_carbs }}g</div>
+        </div>
+        <div class="col-3">
+          <div class="small text-muted">Total Fat</div>
+          <div class="fw-bold text-danger fs-5">{{ total_fat }}g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meals Table -->
+    {% if today_meals %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+          <thead class="table-light">
+            <tr>
+              <th>Meal & Category</th>
+              <th>Food Item & Description</th>
+              <th>Calories</th>
+              <th>Protein</th>
+              <th>Carbs</th>
+              <th>Fat</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in today_meals %}
+              <tr>
+                <td>
+                  <span class="badge bg-secondary-subtle text-dark fw-bold px-2 py-1">{{ m.meal_time }}</span>
+                  <div class="small text-muted">{{ m.category }}</div>
+                </td>
+                <td>
+                  <div class="fw-bold text-dark">{{ m.meal_name }}</div>
+                  <div class="small text-muted">{{ m.description }}</div>
+                </td>
+                <td class="fw-bold text-warning">{{ m.calories }} kcal</td>
+                <td>{{ m.protein_g }}g</td>
+                <td>{{ m.carbs_g }}g</td>
+                <td>{{ m.fat_g }}g</td>
+                <td class="text-end">
+                  <form action="{{ url_for('delete_meal', meal_id=m.id) }}" method="POST" onsubmit="return confirm('Delete this meal entry?');" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <i class="bi bi-egg-fried fs-1 d-block mb-2 text-secondary"></i>
+        <p class="mb-2">No meals logged for today.</p>
+        <button class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#logMealModal">
+          Log Meal
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 4. Exercise and Workout History -->
+  <div class="wellness-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-1">Exercise & Movement Records</h5>
+        <div class="small text-muted">Intentional workouts, mobility routines, and active sports</div>
+      </div>
+      <button class="btn btn-outline-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#logExerciseModal">
+        <i class="bi bi-plus-lg me-1"></i> Log Workout
+      </button>
+    </div>
+
+    {% if exercises %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Activity Name</th>
+              <th>Duration</th>
+              <th>Calories Burned</th>
+              <th>Intensity</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ex in exercises %}
+              <tr>
+                <td class="text-dark fw-semibold">{{ ex.date }}</td>
+                <td class="fw-bold">{{ ex.activity_name }}</td>
+                <td>{{ ex.duration_minutes }} mins</td>
+                <td class="text-danger fw-bold">{{ ex.calories_burned }} kcal</td>
+                <td><span class="badge bg-light text-dark border">{{ ex.intensity }}</span></td>
+                <td class="text-muted small">{{ ex.notes|default('—') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">
+        <p class="mb-2">No exercises recorded for today.</p>
+        <button class="btn btn-sm btn-outline-dark rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#logExerciseModal">
+          Log Exercise
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- Reusable Modals (Log Meal, Log Exercise, Add Habit) -->
+{% include "modals.html" %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/wellness.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

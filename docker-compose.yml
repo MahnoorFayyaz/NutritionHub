@@ -1,0 +1,63 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: nutrisync-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: nutrisync
+    volumes:
+      - mongo_data:/data/db
+
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: nutrisync-waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      WAHA_DASHBOARD_ENABLED: "True"
+    volumes:
+      - waha_sessions:/app/.sessions
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: nutrisync-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  nutritionhub-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nutritionhub-app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      PORT: "5000"
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/nutrisync
+      WAHA_API_URL: http://waha:3000
+      N8N_BASE_URL: http://n8n:5678
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/nutritionhub-events
+    depends_on:
+      - mongodb
+      - waha
+      - n8n
+
+volumes:
+  mongo_data:
+  waha_sessions:
+  n8n_data:

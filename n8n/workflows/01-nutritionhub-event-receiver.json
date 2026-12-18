@@ -1,0 +1,173 @@
+{
+  "name": "NutritionHub - 01 Event Receiver (All Events)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nutritionhub-events",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh-receiver",
+      "name": "Webhook Receiver",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "nutritionhub-events-receiver"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-secret",
+              "leftValue": "={{ $json.headers['x-n8n-secret'] }}",
+              "rightValue": "={{ $env.N8N_WEBHOOK_SECRET }}",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "cond-consent",
+              "leftValue": "={{ $json.body.recipient?.consent }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            },
+            {
+              "id": "cond-phone",
+              "leftValue": "={{ $json.body.recipient?.phone }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-valid",
+      "name": "Authenticate & Validate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\": false, \"error\": \"Unauthorized or invalid notification payload\"}",
+        "options": { "responseCode": 401 }
+      },
+      "id": "resp-unauthorized",
+      "name": "Reject Invalid Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [700, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst digits = String(body.recipient.phone || '').replace(/[^0-9]/g, '');\nif (digits.length < 8 || digits.length > 15) {\n  throw new Error('Invalid recipient phone format');\n}\nlet text = body.message || '';\nif (!text) {\n  if (body.eventType === 'user.registered') text = 'Welcome to NutritionHub! Your wellness tracking is ready.';\n  else if (body.eventType === 'calorie.limit_exceeded') text = 'Heads up: your daily calorie target was exceeded today on NutritionHub.';\n  else if (body.eventType === 'fitness.milestone_achieved') text = 'Milestone achieved on NutritionHub! Keep up the great work.';\n  else if (body.eventType === 'food.no_food_logged_today') text = 'Reminder: log your meals today on NutritionHub.';\n}\nreturn [{\n  json: {\n    eventId: body.eventId,\n    userId: body.userId,\n    eventType: body.eventType,\n    dedupeKey: body.dedupeKey,\n    milestoneId: body.milestoneId || null,\n    dateKey: body.timestamp ? body.timestamp.slice(0, 10) : new Date().toISOString().slice(0, 10),\n    chatId: `${digits}@c.us`,\n    session: $env.WAHA_SESSION || 'default',\n    text\n  }\n}];"
+      },
+      "id": "code-format",
+      "name": "Format WAHA Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\": true, \"queued\": true, \"eventId\": \"{{ $json.eventId }}\"}",
+        "options": { "responseCode": 202 }
+      },
+      "id": "resp-accepted",
+      "name": "Acknowledge Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [920, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Api-Key", "value": "={{ $env.WAHA_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chatId: $json.chatId, text: $json.text, session: $json.session }) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "http-waha",
+      "name": "Send via WAHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 280],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $('Format WAHA Payload').item.json.eventId, userId: $('Format WAHA Payload').item.json.userId, eventType: $('Format WAHA Payload').item.json.eventType, dedupeKey: $('Format WAHA Payload').item.json.dedupeKey, milestoneId: $('Format WAHA Payload').item.json.milestoneId, dateKey: $('Format WAHA Payload').item.json.dateKey, status: 'delivered' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-status-ok",
+      "name": "Report Delivered",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $('Format WAHA Payload').item.json.eventId, userId: $('Format WAHA Payload').item.json.userId, eventType: $('Format WAHA Payload').item.json.eventType, dedupeKey: $('Format WAHA Payload').item.json.dedupeKey, milestoneId: $('Format WAHA Payload').item.json.milestoneId, dateKey: $('Format WAHA Payload').item.json.dateKey, status: 'failed', errorMessage: $json.error?.message || 'WAHA delivery failed' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-status-fail",
+      "name": "Report Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 380]
+    }
+  ],
+  "connections": {
+    "Webhook Receiver": { "main": [[{ "node": "Authenticate & Validate", "type": "main", "index": 0 }]] },
+    "Authenticate & Validate": {
+      "main": [
+        [{ "node": "Format WAHA Payload", "type": "main", "index": 0 }],
+        [{ "node": "Reject Invalid Request", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format WAHA Payload": {
+      "main": [[
+        { "node": "Acknowledge Webhook", "type": "main", "index": 0 },
+        { "node": "Send via WAHA", "type": "main", "index": 0 }
+      ]]
+    },
+    "Send via WAHA": {
+      "main": [
+        [{ "node": "Report Delivered", "type": "main", "index": 0 }],
+        [{ "node": "Report Failure", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

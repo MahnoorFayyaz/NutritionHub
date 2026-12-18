@@ -1,0 +1,167 @@
+{
+  "name": "NutritionHub - 02 WhatsApp Welcome Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nutritionhub-welcome",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh-welcome",
+      "name": "Welcome Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "nutritionhub-welcome"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c-secret",
+              "leftValue": "={{ $json.headers['x-n8n-secret'] }}",
+              "rightValue": "={{ $env.N8N_WEBHOOK_SECRET }}",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "c-event",
+              "leftValue": "={{ $json.body.eventType }}",
+              "rightValue": "user.registered",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "id": "c-consent",
+              "leftValue": "={{ $json.body.recipient?.consent }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-welcome",
+      "name": "Verify Secret & Opt-In",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\": false}",
+        "options": { "responseCode": 401 }
+      },
+      "id": "resp-reject",
+      "name": "Reject Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst digits = String(body.recipient?.phone || '').replace(/[^0-9]/g, '');\nif (digits.length < 8) throw new Error('Invalid WhatsApp phone');\nconst firstName = (body.data?.fullName || 'there').split(' ')[0];\nreturn [{ json: {\n  eventId: body.eventId,\n  userId: body.userId,\n  dedupeKey: body.dedupeKey,\n  dateKey: body.timestamp.slice(0, 10),\n  chatId: `${digits}@c.us`,\n  session: $env.WAHA_SESSION || 'default',\n  text: body.message || `Welcome to NutritionHub, ${firstName}! Your personalized wellness journey starts today.`\n}}];"
+      },
+      "id": "code-welcome",
+      "name": "Prepare Welcome Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"accepted\": true}",
+        "options": { "responseCode": 202 }
+      },
+      "id": "resp-ack",
+      "name": "Acknowledge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [900, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Api-Key", "value": "={{ $env.WAHA_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chatId: $json.chatId, text: $json.text, session: $json.session }) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "http-waha-welcome",
+      "name": "Send Welcome via WAHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 280],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $('Prepare Welcome Message').item.json.eventId, userId: $('Prepare Welcome Message').item.json.userId, eventType: 'user.registered', dedupeKey: $('Prepare Welcome Message').item.json.dedupeKey, dateKey: $('Prepare Welcome Message').item.json.dateKey, status: 'delivered' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-report-ok",
+      "name": "Log Delivered",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ eventId: $('Prepare Welcome Message').item.json.eventId, userId: $('Prepare Welcome Message').item.json.userId, eventType: 'user.registered', dedupeKey: $('Prepare Welcome Message').item.json.dedupeKey, dateKey: $('Prepare Welcome Message').item.json.dateKey, status: 'failed', errorMessage: $json.error?.message || 'WAHA error' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-report-err",
+      "name": "Log Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 380]
+    }
+  ],
+  "connections": {
+    "Welcome Webhook": { "main": [[{ "node": "Verify Secret & Opt-In", "type": "main", "index": 0 }]] },
+    "Verify Secret & Opt-In": {
+      "main": [
+        [{ "node": "Prepare Welcome Message", "type": "main", "index": 0 }],
+        [{ "node": "Reject Unauthorized", "type": "main", "index": 0 }]
+      ]
+    },
+    "Prepare Welcome Message": {
+      "main": [[
+        { "node": "Acknowledge", "type": "main", "index": 0 },
+        { "node": "Send Welcome via WAHA", "type": "main", "index": 0 }
+      ]]
+    },
+    "Send Welcome via WAHA": {
+      "main": [
+        [{ "node": "Log Delivered", "type": "main", "index": 0 }],
+        [{ "node": "Log Failure", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

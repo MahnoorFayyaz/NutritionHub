@@ -1,0 +1,114 @@
+{
+  "name": "NutritionHub - 03 Daily No-Food-Logged Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 1 }]
+        }
+      },
+      "id": "cron-hourly",
+      "name": "Hourly Check (User Timezone)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:5000/api/n8n/check-calorie-reminders?respectTime=true",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }]
+        },
+        "options": { "timeout": 10000 }
+      },
+      "id": "http-fetch-unlogged",
+      "name": "Fetch Unlogged Users",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst list = Array.isArray(res.reminders) ? res.reminders : [];\nreturn list\n  .filter(r => r.consent === true && r.whatsappNumber)\n  .map(r => ({\n    json: {\n      ...r,\n      chatId: `${String(r.whatsappNumber).replace(/[^0-9]/g, '')}@c.us`,\n      session: $env.WAHA_SESSION || 'default'\n    }\n  }));"
+      },
+      "id": "code-split",
+      "name": "Split Eligible Reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-Api-Key", "value": "={{ $env.WAHA_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chatId: $json.chatId, text: $json.message, session: $json.session }) }}",
+        "options": { "timeout": 10000 }
+      },
+      "id": "http-waha-send",
+      "name": "Send Reminder via WAHA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ userId: $('Split Eligible Reminders').item.json.userId, eventType: 'food.no_food_logged_today', dedupeKey: $('Split Eligible Reminders').item.json.dedupeKey, dateKey: $('Split Eligible Reminders').item.json.dateKey, status: 'delivered' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-mark-sent",
+      "name": "Record Sent (Dedupe)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5000/api/n8n/delivery-status",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "X-N8N-Api-Key", "value": "={{ $env.N8N_API_KEY }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ userId: $('Split Eligible Reminders').item.json.userId, eventType: 'food.no_food_logged_today', dedupeKey: $('Split Eligible Reminders').item.json.dedupeKey, dateKey: $('Split Eligible Reminders').item.json.dateKey, status: 'failed', errorMessage: $json.error?.message || 'WAHA failed' }) }}",
+        "options": { "timeout": 8000 }
+      },
+      "id": "http-mark-fail",
+      "name": "Record Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 380]
+    }
+  ],
+  "connections": {
+    "Hourly Check (User Timezone)": { "main": [[{ "node": "Fetch Unlogged Users", "type": "main", "index": 0 }]] },
+    "Fetch Unlogged Users": { "main": [[{ "node": "Split Eligible Reminders", "type": "main", "index": 0 }]] },
+    "Split Eligible Reminders": { "main": [[{ "node": "Send Reminder via WAHA", "type": "main", "index": 0 }]] },
+    "Send Reminder via WAHA": {
+      "main": [
+        [{ "node": "Record Sent (Dedupe)", "type": "main", "index": 0 }],
+        [{ "node": "Record Failure", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,621 @@
+{% extends "base.html" %}
+
+{% block title %}NutriSync – Your Health. In Harmony.{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-tag">WELLNESS · LIFESTYLE · AI</span>
+        <h1 class="hero-title">
+          Your Health.<br>
+          <span style="color: var(--color-primary-light);">In Harmony.</span>
+        </h1>
+        <p class="hero-subtitle">
+          One web platform that turns your steps, meals, water, sleep and habits into personal AI insight, then nudges you on WhatsApp.
+        </p>
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
+          <a href="{{ url_for('register') }}" class="btn-wellness-primary btn-lg">
+            Get Started Free <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="#features" class="btn-wellness-outline btn-lg">
+            Explore Features
+          </a>
+        </div>
+        <div class="d-flex align-items-center gap-3 pt-2 text-muted" style="font-size: 0.88rem;">
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> No gym lock-in
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> Google Health API
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> WhatsApp Reminders
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Mock Wellness Preview matching Slide 1 -->
+      <div class="col-lg-6">
+        <div class="wellness-card p-4 shadow-lg position-relative" style="background: linear-gradient(145deg, #FFFFFF 0%, #F5F9F6 100%); border: 1.5px solid #E1EFE4;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <span class="badge-lime mb-1">TODAY'S HARMONY</span>
+              <h5 class="mb-0 fw-bold">Daily Wellness Overview</h5>
+            </div>
+            <span class="badge bg-light text-success border px-3 py-1 rounded-pill fw-semibold">
+              <i class="bi bi-broadcast text-success me-1"></i> Live Synced
+            </span>
+          </div>
+
+          <div class="row align-items-center g-3 my-2">
+            <!-- 3 Ring SVG (Steps 72%, Meals 58%, Water 90%) -->
+            <div class="col-sm-5 text-center">
+              <div class="wellness-rings-container">
+                <svg width="220" height="220" viewBox="0 0 200 200">
+                  <!-- Background Track Rings -->
+                  <circle cx="100" cy="100" r="80" stroke="#E6EFE8" stroke-width="12" fill="none" />
+                  <circle cx="100" cy="100" r="62" stroke="#E6EFE8" stroke-width="12" fill="none" />
+                  <circle cx="100" cy="100" r="44" stroke="#E6EFE8" stroke-width="12" fill="none" />
+
+                  <!-- Active Rings with Smooth Rounded Ends -->
+                  <!-- Steps Ring (72%) -->
+                  <circle cx="100" cy="100" r="80" stroke="#A3E635" stroke-width="12" fill="none"
+                          stroke-linecap="round" stroke-dasharray="502" stroke-dashoffset="140"
+                          transform="rotate(-90 100 100)" />
+                  <!-- Meals Ring (58%) -->
+                  <circle cx="100" cy="100" r="62" stroke="#2D5A43" stroke-width="12" fill="none"
+                          stroke-linecap="round" stroke-dasharray="390" stroke-dashoffset="164"
+                          transform="rotate(-90 100 100)" />
+                  <!-- Water Ring (90%) -->
+                  <circle cx="100" cy="100" r="44" stroke="#84A98C" stroke-width="12" fill="none"
+                          stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="28"
+                          transform="rotate(-90 100 100)" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Ring Legend Stats -->
+            <div class="col-sm-7">
+              <div class="d-flex flex-column gap-2">
+                <div class="p-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
+                  <div class="d-flex align-items-center gap-2">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #A3E635; display: inline-block;"></span>
+                    <span class="fw-semibold" style="font-size: 0.9rem;">Steps</span>
+                  </div>
+                  <span class="fw-bold text-success">6,900 / 9,000 (72%)</span>
+                </div>
+
+                <div class="p-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
+                  <div class="d-flex align-items-center gap-2">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #2D5A43; display: inline-block;"></span>
+                    <span class="fw-semibold" style="font-size: 0.9rem;">Meals</span>
+                  </div>
+                  <span class="fw-bold" style="color: #2D5A43;">1,480 / 1,900 kcal (58%)</span>
+                </div>
+
+                <div class="p-2 rounded-3 bg-white border d-flex justify-content-between align-items-center">
+                  <div class="d-flex align-items-center gap-2">
+                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #84A98C; display: inline-block;"></span>
+                    <span class="fw-semibold" style="font-size: 0.9rem;">Water</span>
+                  </div>
+                  <span class="fw-bold text-primary">5 of 8 Glasses (90%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lunch Meal Sample Card matching Slide 1 -->
+          <div class="p-3 bg-white rounded-3 border mt-3 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-muted text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em;">LUNCH · 1:10 PM</div>
+              <div class="fw-bold text-dark" style="font-size: 0.95rem;">Chicken karahi + roti</div>
+              <div class="text-muted" style="font-size: 0.8rem;">42g Protein · 68g Carbs · 18g Fat</div>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-warning-subtle text-dark fs-6 px-3 py-1 rounded-pill fw-bold">540 kcal</span>
+            </div>
+          </div>
+
+          <!-- AI Insight Pill matching Slide 1 -->
+          <div class="mt-3 p-3 rounded-3" style="background: #1B3B2B; color: #fff;">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-stars" style="color: #A3E635;"></i>
+              <span class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.08em; color: #A3E635;">AI INSIGHT</span>
+            </div>
+            <p class="mb-0 text-white-50" style="font-size: 0.86rem;">
+              Steps are below your weekly average. A 15-minute walk after lunch would close the gap.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The Problem vs The Solution Section (From Presentation Slide 2 & 3) -->
+<section class="py-5" style="background: #F3F6F4;">
+  <div class="container py-4">
+    <div class="row g-5 align-items-center">
+      <!-- The Problem -->
+      <div class="col-lg-6">
+        <span class="badge-wellness mb-2">THE PROBLEM</span>
+        <h2 class="fw-bold mb-3">Five disconnected tools. Zero conversation between them.</h2>
+        <p class="text-muted mb-4">
+          Tracking steps in one app, calories in another, water notes on paper, and generic tips from social media creates burnout and zero actionable guidance.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+              <div class="fw-bold text-danger mb-1"><i class="bi bi-x-circle me-1"></i> Disconnected Data</div>
+              <p class="small text-muted mb-0">Steps, meals and water sit in separate apps that never talk to each other.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+              <div class="fw-bold text-danger mb-1"><i class="bi bi-x-circle me-1"></i> Generic Advice</div>
+              <p class="small text-muted mb-0">Algorithms spit out cookie-cutter advice that ignores your unique day.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+              <div class="fw-bold text-danger mb-1"><i class="bi bi-x-circle me-1"></i> Forgotten Habits</div>
+              <p class="small text-muted mb-0">Manual logging fades away when no timely nudge checks in on you.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-white rounded-3 border h-100">
+              <div class="fw-bold text-danger mb-1"><i class="bi bi-x-circle me-1"></i> No Pattern Insights</div>
+              <p class="small text-muted mb-0">Records pile up in charts nobody has the time or context to explain.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Solution -->
+      <div class="col-lg-6">
+        <div class="p-4 p-md-5 rounded-4 shadow" style="background: linear-gradient(135deg, #1B3B2B 0%, #2D5A43 100%); color: #fff;">
+          <span class="badge-lime mb-2">THE SOLUTION</span>
+          <h2 class="text-white fw-bold mb-3">One AI-powered record, four ways in.</h2>
+          <p class="text-white-50 mb-4">
+            NutriSync tracks your day, explains your patterns with Gemini AI, nudges you on WhatsApp, and welcomes new habits from Instagram.
+          </p>
+
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+              <div class="rounded-circle p-2 bg-success text-white"><i class="bi bi-activity fs-5"></i></div>
+              <div>
+                <div class="fw-bold text-white">Track</div>
+                <div class="small text-white-50">Steps via Google Health API, meals, water, sleep and habits in one DB.</div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+              <div class="rounded-circle p-2 text-dark" style="background: #A3E635;"><i class="bi bi-cpu fs-5"></i></div>
+              <div>
+                <div class="fw-bold text-white">Understand</div>
+                <div class="small text-white-50">Gemini insights, meal macro analysis, and weekly AI progress reviews.</div>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background: rgba(255,255,255,0.08);">
+              <div class="rounded-circle p-2 bg-success text-white"><i class="bi bi-whatsapp fs-5"></i></div>
+              <div>
+                <div class="fw-bold text-white">Nudge</div>
+                <div class="small text-white-50">n8n and WhatsApp Cloud reminders delivered when you miss a log.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Features Section -->
+<section id="features" class="py-5">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="hero-tag">DESIGNED FOR INDIVIDUALS</span>
+      <h2 class="fw-bold">Everything you need to maintain balance</h2>
+      <p class="text-muted">An individual wellness management platform — no gym management, no dietitian modules, strictly your personal companion.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Feature 1 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper stat-icon-steps mb-3">
+            <i class="bi bi-person-walking"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">Google Health API Sync</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            Connect your supported Google Health or Google Fit account with OAuth. Automatically pull daily steps, active duration, and estimated burn without manual entry.
+          </p>
+          <span class="badge bg-light text-success border">Supported devices only</span>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper stat-icon-cals mb-3">
+            <i class="bi bi-egg-fried"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">Meal & Calorie Logging</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            Log traditional and modern meals with accurate calorie and macro breakdown (Protein, Carbs, Fats). Track your daily allowance against your target.
+          </p>
+          <span class="badge bg-light text-warning border">Customized meal items</span>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper stat-icon-water mb-3">
+            <i class="bi bi-droplet-half"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">Hydration & Water Tracking</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            One-click glass logging with smart hydration visualizations. Ensure you stay hydrated throughout the day with automated reminders.
+          </p>
+          <span class="badge bg-light text-primary border">1-Click +250ml logging</span>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper stat-icon-habit mb-3">
+            <i class="bi bi-fire text-danger"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">Habit Streaks & Sleep</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            Build sustainable micro-habits like morning sunlight, screen-free wind-downs, and hydration upon waking. Watch your streak fire ignite.
+          </p>
+          <span class="badge bg-light text-danger border">Daily streak tracker</span>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper mb-3" style="background: #F0FDF4; color: #15803D;">
+            <i class="bi bi-robot"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">Gemini AI Assistant</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            Conversational assistant that knows your live steps and meals. Ask questions about your progress and get personalized lifestyle guidance.
+          </p>
+          <span class="badge bg-light text-success border">Non-diagnostic safety</span>
+        </div>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="col-lg-4 col-md-6">
+        <div class="wellness-card">
+          <div class="stat-icon-wrapper mb-3" style="background: #ECFDF5; color: #047857;">
+            <i class="bi bi-whatsapp"></i>
+          </div>
+          <h4 class="fw-bold fs-5 mb-2">WhatsApp Smart Nudges</h4>
+          <p class="text-muted mb-3" style="font-size: 0.92rem;">
+            Powered by n8n automation and WhatsApp Cloud API. If you forget to log calories today, you receive a gentle WhatsApp check-in at your preferred time.
+          </p>
+          <span class="badge bg-light text-success border">100% Opt-in compliance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. How It Works Section (The 11-step roadmap from Slide 3) -->
+<section id="how-it-works" class="py-5" style="background: #FFFFFF;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge-wellness mb-2">HOW IT WORKS</span>
+      <h2 class="fw-bold">Eleven steps from sign-up to weekly insight</h2>
+      <p class="text-muted">A clear, automated harmony connecting you, our platform, and intelligent AI agents.</p>
+    </div>
+
+    <div class="row g-3">
+      {% set steps = [
+        ('1', 'Register & Onboard', 'Set up your profile, lifestyle preferences and notification opt-ins.', 'bi-person-check'),
+        ('2', 'Set Wellness Goals', 'Define daily targets for steps, calories, water and sleep.', 'bi-bullseye'),
+        ('3', 'Connect Tracker', 'Authorize Google Health API OAuth on supported devices.', 'bi-link-45deg'),
+        ('4', 'Sync Daily Steps', 'Automatic sync pulls available records directly into MySQL.', 'bi-cloud-download'),
+        ('5', 'Log Your Day', 'Effortlessly record meals, water, workouts, and habits.', 'bi-journal-check'),
+        ('6', 'View Dashboard', 'Instant visualization in Chart.js rings and trend graphs.', 'bi-speedometer2'),
+        ('7', 'Gemini Analyses', 'Contextual AI reviews your records and detects patterns.', 'bi-stars'),
+        ('8', 'n8n Monitors', 'Automated engine verifies conditions (e.g. unlogged meals).', 'bi-gear-wide-connected'),
+        ('9', 'Chatwoot + WhatsApp', 'Delivers timely gentle WhatsApp reminders straight to your phone.', 'bi-chat-dots'),
+        ('10', 'Weekly AI Report', 'Receive a comprehensive weekly progress breakdown with charts.', 'bi-file-earmark-bar-graph'),
+        ('11', 'Instagram Community', 'Get daily nutrition tips and join community wellness challenges.', 'bi-instagram')
+      ] %}
+      
+      {% for num, title, desc, icon in steps %}
+        <div class="col-lg-4 col-md-6">
+          <div class="p-3 rounded-3 border h-100 d-flex gap-3 align-items-start" style="background: #F8FAF8;">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; font-weight: 700; font-size: 0.9rem;">
+              {{ num }}
+            </div>
+            <div>
+              <div class="fw-bold text-dark mb-1" style="font-size: 0.95rem;">{{ title }}</div>
+              <p class="small text-muted mb-0">{{ desc }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. AI-Powered Wellness & Gemini Section -->
+<section id="ai-wellness" class="py-5" style="background: #1B3B2B; color: #fff;">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge-lime mb-3">AI-DEPENDENT BY DESIGN</span>
+        <h2 class="text-white fw-bold mb-3">Why NutriSync in the Agentic AI Era</h2>
+        <p class="text-white-50 mb-4">
+          A generic AI chatbot answers only when you ask, knows nothing about your steps, cannot message you first, and forgets last week. NutriSync adds continuous memory, real database records, and proactive nudges.
+        </p>
+
+        <div class="p-3 rounded-3 mb-3" style="background: rgba(255,255,255,0.06); border-left: 4px solid #A3E635;">
+          <h6 class="text-white fw-bold mb-1"><i class="bi bi-shield-check text-success me-2"></i> Responsible Wellness Boundary</h6>
+          <p class="text-white-50 small mb-0">
+            NutriSync AI is explicitly engineered for lifestyle improvement, physical activity motivation, and habit adherence. It is never presented as a medical diagnostic tool or clinical treatment provider.
+          </p>
+        </div>
+
+        <a href="{{ url_for('assistant') if session.get('user_id') else url_for('register') }}" class="btn-lime-pill">
+          Try the AI Assistant <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="bg-white text-dark p-4 rounded-4 shadow">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="brand-icon-leaf" style="width: 28px; height: 28px; font-size: 0.9rem;">
+              <i class="bi bi-chat-quote-fill"></i>
+            </div>
+            <span class="fw-bold" style="color: #1B3B2B;">AI Wellness Conversation Preview</span>
+          </div>
+
+          <div class="chat-bubble chat-bubble-user mb-2 ms-auto" style="max-width: 85%;">
+            How are my steps and calories looking today?
+          </div>
+
+          <div class="chat-bubble chat-bubble-assistant mb-3" style="max-width: 90%;">
+            You have walked <strong>6,900 steps</strong> out of your 9,000 goal (2,100 steps remaining). You've consumed <strong>1,480 kcal</strong> out of 1,900 target.<br><br>
+            💡 <em>A 20-minute evening stroll would close your step deficit comfortably before dinner.</em>
+          </div>
+
+          <div class="whatsapp-mock-bubble">
+            <div class="fw-bold d-flex align-items-center gap-1 mb-1 text-success">
+              <i class="bi bi-whatsapp"></i> NutriSync · WhatsApp Nudge (8:00 PM)
+            </div>
+            <div class="text-dark small">
+              "Hi Mahnoor! 🥗 You haven't logged your meals today! Remember to record your calorie intake on NutriSync to keep your progress up to date."
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Activity Tracking Section & Important Limitations -->
+<section id="activity-tracking" class="py-5" style="background: #F8FAF8;">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="wellness-card p-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-google text-danger me-2"></i>Google Health Connection</h5>
+            <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill">OAuth 2.0</span>
+          </div>
+          <p class="text-muted small">
+            Connect your Google account to sync steps from Google Fit and supported Android health records.
+          </p>
+
+          <div class="p-3 bg-light rounded-3 mb-3 border">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold text-muted">Steps Today</span>
+              <span class="fw-bold text-dark">6,900 / 9,000</span>
+            </div>
+            <div class="progress progress-wellness mb-2">
+              <div class="progress-bar progress-bar-steps" style="width: 76.6%;"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Distance: 4.8 km</span>
+              <span>Active: 38 mins</span>
+            </div>
+          </div>
+
+          <div class="alert alert-warning border-0 small rounded-3 mb-0" style="background: #FFFBEB; color: #92400E;">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>Important Technical Notice:</strong> NutriSync is a secure responsive web application, not a background native Android sensor service. Step synchronization relies on Google Health API OAuth records on supported devices.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <span class="badge-wellness mb-2">DEVICE TRANSPARENCY</span>
+        <h2 class="fw-bold mb-3">Activity Tracking Built Honestly</h2>
+        <p class="text-muted mb-4">
+          We believe in honest software design. A website cannot pretend to continuously ping phone hardware sensors in the background. Instead, NutriSync cleanly syncs with Google Health API when authorized.
+        </p>
+
+        <ul class="list-unstyled d-flex flex-column gap-3 mb-4" style="font-size: 0.95rem;">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>OAuth 2.0 Security:</strong> Your credentials are kept secure; your tokens never leak to client JavaScript.</div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Instant Demo Simulation:</strong> Test all dashboard graphs with realistic records even before API credentials are set up.</div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-check-circle-fill text-success mt-1"></i>
+            <div><strong>Weekly Activity History:</strong> Review 7-day step trends, distance walked, and calories burned.</div>
+          </li>
+        </ul>
+
+        <a href="{{ url_for('activity_tracker') if session.get('user_id') else url_for('register') }}" class="btn-wellness-primary">
+          Check Activity Tracker <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Instagram Community Section -->
+<section id="community" class="py-5" style="background: #FFFFFF;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge-wellness mb-2">COMMUNITY & SOCIAL</span>
+      <h2 class="fw-bold">Join the NutriSync Movement on Instagram</h2>
+      <p class="text-muted">Daily wellness tips, hydration challenges, and healthy meal inspiration delivered straight to your feed.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="wellness-card text-center p-4">
+          <div class="fs-1 text-danger mb-2"><i class="bi bi-instagram"></i></div>
+          <h5 class="fw-bold mb-1">Daily Wellness Tips</h5>
+          <p class="small text-muted mb-3">Science-backed habits for sustained natural energy throughout the day.</p>
+          <a href="{{ config.INSTAGRAM_URL }}" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill">View Posts</a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="wellness-card text-center p-4">
+          <div class="fs-1 text-primary mb-2"><i class="bi bi-droplet-half"></i></div>
+          <h5 class="fw-bold mb-1">Hydration Challenges</h5>
+          <p class="small text-muted mb-3">8-glass tracker challenges and electrolyte balance tips for busy workers.</p>
+          <a href="{{ config.INSTAGRAM_URL }}" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill">Join Challenge</a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="wellness-card text-center p-4">
+          <div class="fs-1 text-success mb-2"><i class="bi bi-lightning-charge"></i></div>
+          <h5 class="fw-bold mb-1">10k Steps Motivation</h5>
+          <p class="small text-muted mb-3">Community step challenges and gentle mobility routines to keep active.</p>
+          <a href="{{ config.INSTAGRAM_URL }}" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill">Follow Stories</a>
+        </div>
+      </div>
+
+      <div class="col-lg-3 col-md-6">
+        <div class="wellness-card text-center p-4">
+          <div class="fs-1 text-warning mb-2"><i class="bi bi-egg-fried"></i></div>
+          <h5 class="fw-bold mb-1">Healthy Eating Tips</h5>
+          <p class="small text-muted mb-3">Smart portion control and balanced twists on traditional cultural foods.</p>
+          <a href="{{ config.INSTAGRAM_URL }}" target="_blank" class="btn btn-sm btn-outline-dark rounded-pill">Discover Recipes</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Instagram Handle Callout -->
+    <div class="mt-4 p-4 rounded-4 text-center" style="background: linear-gradient(135deg, #FFF1F2 0%, #F5F3FF 100%); border: 1px solid #FFE4E6;">
+      <div class="d-inline-flex align-items-center gap-2 mb-2">
+        <i class="bi bi-instagram fs-4 text-danger"></i>
+        <span class="fw-bold fs-5">@nutrisync.wellness</span>
+      </div>
+      <p class="text-muted small mb-3">Tag us with your daily wellness streaks for a chance to be featured on our official student project page!</p>
+      <a href="{{ config.INSTAGRAM_URL }}" target="_blank" class="btn btn-danger px-4 rounded-pill fw-bold">
+        Follow on Instagram <i class="bi bi-box-arrow-up-right ms-1"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Testimonials Section (Clearly identified demo / sample content) -->
+<section class="py-5" style="background: #F3F6F4;">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge-wellness mb-2">SAMPLE USER JOURNEYS</span>
+      <h2 class="fw-bold">Designed for Real Daily Lives</h2>
+      <p class="text-muted">Simulated testimonials representing our core target audience.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="wellness-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">
+              A
+            </div>
+            <div>
+              <div class="fw-bold">Ali Raza</div>
+              <div class="small text-muted">Software Engineer · Busy Professional</div>
+            </div>
+          </div>
+          <p class="text-muted small mb-3">
+            "The 8:00 PM WhatsApp calorie reminder is a game changer. If I get absorbed in work and forget lunch logging, NutriSync gently checks in without spamming me."
+          </p>
+          <span class="badge bg-light text-muted border">Sample Target Persona</span>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="wellness-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px; background: #2D5A43;">
+              Z
+            </div>
+            <div>
+              <div class="fw-bold">Zainab Khan</div>
+              <div class="small text-muted">University Student · Habit Builder</div>
+            </div>
+          </div>
+          <p class="text-muted small mb-3">
+            "I love that there is NO pushy gym trainer or generic diet restriction. I just log my roti, track my water glasses, and watch my morning sunlight streak grow."
+          </p>
+          <span class="badge bg-light text-muted border">Sample Target Persona</span>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="wellness-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle text-dark d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px; background: #A3E635;">
+              H
+            </div>
+            <div>
+              <div class="fw-bold">Hamza Tariq</div>
+              <div class="small text-muted">Fitness Beginner · Tracker Owner</div>
+            </div>
+          </div>
+          <p class="text-muted small mb-3">
+            "Syncing Google Health steps directly into the dashboard gives context to my movement. The Gemini coach explains how steps and hydration correlate."
+          </p>
+          <span class="badge bg-light text-muted border">Sample Target Persona</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Final CTA Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, #1B3B2B 0%, #2D5A43 100%); color: #fff;">
+  <div class="container py-4 text-center">
+    <h2 class="text-white fw-bold mb-3">Ready to bring harmony to your health?</h2>
+    <p class="text-white-50 max-w-700 mx-auto mb-4" style="font-size: 1.1rem;">
+      Experience the university project demo now. Log meals, sync steps, and chat with your personalized AI wellness coach.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('register') }}" class="btn-lime-pill btn-lg">
+        Create Your Account <i class="bi bi-arrow-right"></i>
+      </a>
+      <a href="{{ url_for('login') }}" class="btn-wellness-outline text-white border-white btn-lg">
+        Log In to Demo Account
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

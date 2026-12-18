@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account – NutriSync{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="wellness-card p-4 p-md-5 shadow-sm">
+        <div class="text-center mb-4">
+          <div class="brand-icon-leaf mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.4rem;">
+            <i class="bi bi-person-plus"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Begin Your Journey</h3>
+          <p class="text-muted small">Create your personal wellness account in under 60 seconds</p>
+        </div>
+
+        <form action="{{ url_for('register') }}" method="POST">
+          <div class="mb-3">
+            <label for="full_name" class="form-label fw-semibold small text-muted">Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control form-control-wellness border-start-0" id="full_name" name="full_name" required placeholder="e.g. Mahnoor Fayyaz">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold small text-muted">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control form-control-wellness border-start-0" id="email" name="email" required placeholder="name@example.com">
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="reg_password" class="form-label fw-semibold small text-muted">Create Password</label>
+            <div class="password-field-wrapper">
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control form-control-wellness border-start-0 pe-5" id="reg_password" name="password" minlength="6" required placeholder="Minimum 6 characters">
+              </div>
+              <button type="button" class="password-toggle-btn" data-target="reg_password" title="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="form-text" style="font-size: 0.78rem;">Use 6 or more characters with a mix of letters and numbers.</div>
+          </div>
+
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" value="1" id="terms" required checked>
+            <label class="form-check-label small text-muted" for="terms">
+              I agree to the <a href="#" class="text-success">Terms of Service</a> & understand that NutriSync provides general wellness insights, not medical diagnoses.
+            </label>
+          </div>
+
+          <button type="submit" class="btn-wellness-primary w-100 py-2 justify-content-center mb-3">
+            Continue to Onboarding <i class="bi bi-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="text-center mt-3 small text-muted">
+          Already have an account? <a href="{{ url_for('login') }}" class="fw-bold text-success">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
