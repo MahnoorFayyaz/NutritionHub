@@ -42,7 +42,7 @@
 | **Automations** | **n8n** | Workflow orchestration for scheduled reminders and event-driven WhatsApp triggers. |
 | **WhatsApp Engine** | **WAHA** | *WhatsApp HTTP API* for outbound WhatsApp message delivery via n8n. |
 | **Customer Support** | **Chatwoot** | Omnichannel live support widget and customer conversation management. |
-| **Activity Tracking** | **Google Health API** | OAuth 2.0 step synchronization for supported devices. |
+| **Activity Tracking** | **NutritionHub Android Companion App** | Uses the device built-in step counter to track steps and synchronize activity data with the backend. |
 
 ---
 
